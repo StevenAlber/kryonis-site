@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KRYONIS — Civilization Architecture</title>
+  <meta name="description" content="KRYONIS — A post-territorial framework for consciousness-based civilizational architecture." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* PALETTE */
+      --bg-deep: #020204;
+      --bg-panel: rgba(15, 15, 20, 0.6);
+      
+      --fg: #f0f0f5;
+      --fg-muted: #8a8f9d;
+      --fg-dark: #555a66;
+
+      --gold: #D4AF37;
+      --gold-dim: rgba(212, 175, 55, 0.4);
+      --gold-glow: rgba(212, 175, 55, 0.15);
+      
+      --violet: #7c73e6;
+      
+      --border: rgba(255, 255, 255, 0.08);
+      --glass: blur(12px);
+      
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--fg);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* UTILITIES */
+    .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: -0.02em; }
+    .serif { font-family: 'Cinzel', serif; }
+    .caps { text-transform: uppercase; letter-spacing: 0.1em; }
+    .text-gold { color: var(--gold); }
+    .text-muted { color: var(--fg-muted); }
+    
+    a { text-decoration: none; color: inherit; transition: all 0.3s var(--ease); }
+
+    /* TEXTURE OVERLAY */
+    .noise {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 900;
+      opacity: 0.04;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* CANVAS BG */
+    #cosmos {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1;
+      opacity: 0.6;
+    }
+
+    /* LAYOUT */
+    .wrapper {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* HEADER */
+    header {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 100;
+      padding: 1.5rem 0;
+      transition: background 0.3s;
+    }
+    header.scrolled {
+      background: rgba(2, 2, 4, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+
+    .nav { display: flex; justify-content: space-between; align-items: center; }
+    
+    .brand { display: flex; align-items: center; gap: 0.8rem; }
+    .logo-mark { 
+      color: var(--gold); 
+      font-size: 1.2rem; 
+      animation: pulse 4s infinite; 
+    }
+    .brand-text { font-size: 0.9rem; letter-spacing: 0.2em; font-weight: 600; }
+
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { font-size: 0.75rem; color: var(--fg-muted); position: relative; }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+      background: var(--gold); transition: width 0.3s var(--ease);
+    }
+    .nav-links a:hover { color: var(--fg); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .cta-btn {
+      border: 1px solid var(--gold-dim);
+      padding: 0.5rem 1.2rem;
+      border-radius: 2px;
+      font-size: 0.7rem;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.05);
+    }
+    .cta-btn:hover {
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 0 20px var(--gold-glow);
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 6rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.5rem, 4.5vw, 4rem);
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(to right, #fff, #aaa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--fg-muted);
+      max-width: 90%;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    .btn-group { display: flex; gap: 1rem; }
+    
+    .btn {
+      padding: 0.9rem 1.8rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.3s var(--ease);
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #05060a;
+      font-weight: 600;
+      border: 1px solid var(--gold);
+    }
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--gold);
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--fg-dark);
+      color: var(--fg-muted);
+    }
+    .btn-outline:hover {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+
+    /* CARD / ASIDE STYLES */
+    .glass-card {
+      background: var(--bg-panel);
+      backdrop-filter: var(--glass);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+    }
+    .glass-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 1rem 0;
+      font-size: 0.85rem;
+    }
+    .metric-row:last-child { border-bottom: none; }
+
+    /* SECTIONS */
+    section { padding: 6rem 0; }
+    
+    .section-header { margin-bottom: 3rem; }
+    .eyebrow { 
+      color: var(--gold); 
+      font-size: 0.7rem; 
+      margin-bottom: 0.8rem; 
+      display: block;
+    }
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 2.2rem;
+      color: var(--fg);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3rem;
+    }
+
+    /* STACK LIST */
+    .stack-list { display: flex; flex-direction: column; gap: 1rem; }
+    .stack-item {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      transition: 0.3s var(--ease);
+    }
+    .stack-item:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--gold-dim);
+      transform: translateX(10px);
+    }
+
+    /* METRICS GRID */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .metric-box {
+      background: linear-gradient(145deg, #0a0b10, #020204);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .metric-val { font-size: 1.8rem; font-family: 'Cinzel', serif; margin: 0.5rem 0; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 4rem 0;
+      color: var(--fg-dark);
+      font-size: 0.8rem;
+    }
+    .footer-content {
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+
+    /* SCROLL ANIMATION CLASSES */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s var(--ease);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes pulse {
+      0% { text-shadow: 0 0 10px rgba(212, 175, 55, 0); }
+      50% { text-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+      100% { text-shadow: 0 0 10px rgba(212, 175, 55, 0); }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="noise"></div>
+  <canvas id="cosmos"></canvas>
+
+  <div class="page">
+    <header id="navbar">
+      <div class="wrapper">
+        <nav class="nav">
+          <div class="brand">
+            <div class="logo-mark">⦿</div>
+            <div class="brand-text serif caps">Kryonis.Global</div>
+          </div>
+          <div class="nav-links caps mono">
+            <a href="#doctrine">Doctrine</a>
+            <a href="#architecture">Stack</a>
+            <a href="#metrics">Metrics</a>
+            <a href="#governance">Sovereign</a>
+            <a href="#studio">Studio</a>
+          </div>
+          <a href="#contact" class="cta-btn caps mono">Briefing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrapper">
+          <div class="hero-grid">
+            <div class="hero-content reveal">
+              <div class="eyebrow mono">Civilizational Framework v1.0</div>
+              <h1 class="hero-title">
+                We did not come to optimize the city.<br>
+                We came to awaken<br>
+                <span class="text-gold">a different layer.</span>
+              </h1>
+              <p class="hero-desc">
+                KRYONIS is a post-territorial consciousness architecture. A meta-layer that sits above cognitive cities and AI grids, aligning infrastructure with coherence rather than throughput.
+              </p>
+              <div class="btn-group">
+                <a href="#doctrine" class="btn btn-primary">Read Doctrine</a>
+                <a href="#contact" class="btn btn-outline">Private Briefing</a>
+              </div>
+            </div>
+
+            <aside class="glass-card reveal" style="transition-delay: 0.2s;">
+              <div class="mono caps text-muted" style="font-size:0.7rem; margin-bottom:1rem;">Architecture Snapshot</div>
+              
+              <div class="metric-row">
+                <span class="text-muted">Civilizational Horizon</span>
+                <span class="mono">5,000 YEARS</span>
+              </div>
+              <div class="metric-row">
+                <span class="text-muted">Primary Domain</span>
+                <span class="mono">CONSCIOUSNESS</span>
+              </div>
+              <div class="metric-row">
+                <span class="text-muted">Deployment</span>
+                <span class="mono text-gold">SOVEREIGN NODE</span>
+              </div>
+              
+              <p style="font-size:0.75rem; color:var(--fg-dark); margin-top:1.5rem; line-height:1.5;">
+                :: SYSTEM NOTE ::<br>
+                This site presents the public-facing abstraction. Technical briefs are shared only under mutual NDA.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="doctrine">
+        <div class="wrapper">
+          <div class="section-header reveal">
+            <span class="eyebrow mono caps">Doctrine</span>
+            <h2 class="section-title">From Extraction to Coherence</h2>
+          </div>
+          
+          <div class="grid-2">
+            <div class="text-block reveal">
+              <p class="text-muted" style="font-size:1.1rem; margin-bottom:1.5rem;">
+                The 20th century optimized for production. The early 21st century optimized for data. KRYONIS is designed for the next phase: <strong class="text-gold">coherent planetary consciousness.</strong>
+              </p>
+              <p class="text-muted">
+                We treat consciousness not as a side-effect of infrastructure, but as a first-class design variable. In this frame, sovereignty is defined by the ability of a system to maintain resonant coherence under stress.
+              </p>
+            </div>
+            
+            <div class="glass-card reveal">
+              <div class="mono caps text-gold" style="margin-bottom:1rem;">Core Instruments</div>
+              <div class="stack-list">
+                <div class="stack-item">
+                  <div class="mono caps" style="font-size:0.8rem;">GCI — Global Cognitive Index</div>
+                  <div class="text-muted" style="font-size:0.8rem;">Quantifies the coherence and cognitive capacity of territories.</div>
+                </div>
+                <div class="stack-item">
+                  <div class="mono caps" style="font-size:0.8rem;">PoC — Proof of Coherence</div>
+                  <div class="text-muted" style="font-size:0.8rem;">Legitimacy layer rewarding alignment over growth.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <div class="wrapper">
+          <div class="section-header reveal">
+            <span class="eyebrow mono caps">The Stack</span>
+            <h2 class="section-title">Civilizational Layers</h2>
+          </div>
+
+          <div class="stack-list reveal">
+            <div class="stack-item" style="display:flex; justify-content:space-between;">
+              <div>
+                <span class="mono text-muted" style="font-size:0.7rem; display:block;">LAYER 01</span>
+                <span class="caps" style="font-size:1.1rem;">Physical Substrate</span>
+              </div>
+              <div class="text-muted mobile-hide" style="font-size:0.8rem; width:50%;">Energy, materials, robotics, biospheres.</div>
+            </div>
+
+            <div class="stack-item" style="display:flex; justify-content:space-between;">
+              <div>
+                <span class="mono text-muted" style="font-size:0.7rem; display:block;">LAYER 02</span>
+                <span class="caps" style="font-size:1.1rem;">Digital Nervous System</span>
+              </div>
+              <div class="text-muted mobile-hide" style="font-size:0.8rem; width:50%;">Networks, sensors, AI models, digital twins.</div>
+            </div>
+
+            <div class="stack-item" style="display:flex; justify-content:space-between; border-color:var(--gold-dim);">
+              <div>
+                <span class="mono text-gold" style="font-size:0.7rem; display:block;">LAYER 03</span>
+                <span class="caps text-gold" style="font-size:1.1rem;">Consciousness (KRYONIS)</span>
+              </div>
+              <div class="text-muted mobile-hide" style="font-size:0.8rem; width:50%;">Resonance, interiority, meaning-making. The alignment layer.</div>
+            </div>
+
+            <div class="stack-item" style="display:flex; justify-content:space-between;">
+              <div>
+                <span class="mono text-muted" style="font-size:0.7rem; display:block;">LAYER 04</span>
+                <span class="caps" style="font-size:1.1rem; color:var(--violet);">Noöcratic Federation</span>
+              </div>
+              <div class="text-muted mobile-hide" style="font-size:0.8rem; width:50%;">Aligned minds and AI acting as one coherent organism.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="metrics">
+        <div class="wrapper">
+          <div class="section-header reveal">
+            <span class="eyebrow mono caps">Measurement</span>
+            <h2 class="section-title">GCI & PoC Telemetry</h2>
+            <p class="text-muted" style="max-width:600px; margin-top:1rem;">
+              KRYONIS does not treat consciousness as a metaphor. It treats it as an observable pattern in data that can be governed.
+            </p>
+          </div>
+
+          <div class="metrics-grid reveal">
+            <div class="metric-box">
+              <div class="mono caps text-muted" style="font-size:0.7rem;">Signal Density</div>
+              <div class="metric-val text-gold">HIGH</div>
+              <div class="text-muted" style="font-size:0.7rem;">Ratio of meaningful signal to noise</div>
+            </div>
+            <div class="metric-box">
+              <div class="mono caps text-muted" style="font-size:0.7rem;">Alignment Stability</div>
+              <div class="metric-val">COHERENT</div>
+              <div class="text-muted" style="font-size:0.7rem;">Resistance to decoherence</div>
+            </div>
+            <div class="metric-box">
+              <div class="mono caps text-muted" style="font-size:0.7rem;">Governance Latency</div>
+              <div class="metric-val">SUB-CYCLE</div>
+              <div class="text-muted" style="font-size:0.7rem;">Response time to new signals</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="studio">
+        <div class="wrapper">
+          <div class="glass-card reveal" style="text-align:center; padding: 4rem 2rem;">
+            <div class="mono caps text-gold" style="margin-bottom:1rem;">Intelligence Studio</div>
+            <h2 class="section-title" style="margin-bottom:1.5rem;">Research Bureau</h2>
+            <p class="text-muted" style="max-width:600px; margin: 0 auto 2rem auto;">
+              KRYONIS INTELLIGENCE STUDIO formalises the written layer of the framework: strategic architecture papers, doctrines, and classified-grade intelligence.
+            </p>
+            <a href="https://kryonis-intelligence-studio.onrender.com" target="_blank" class="btn btn-primary">
+              Open Studio Interface
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <div class="wrapper">
+          <div class="grid-2">
+            <div class="reveal">
+              <div class="section-header">
+                <span class="eyebrow mono caps">Contact</span>
+                <h2 class="section-title">Request Briefing</h2>
+              </div>
+              <p class="text-muted">
+                For governments, institutes and long-term capital only. No retail offers.
+              </p>
+              <div style="margin-top:2rem;">
+                <div class="mono caps text-gold">Primary Contact</div>
+                <div style="font-size:1.2rem; margin-top:0.5rem;">hq@kryonis.global</div>
+              </div>
+            </div>
+            
+            <div class="glass-card reveal">
+              <div class="mono caps text-muted" style="font-size:0.7rem; margin-bottom:1rem;">Suggested Protocol</div>
+              <ul class="text-muted" style="font-size:0.9rem; list-style:none; line-height:1.8;">
+                <li>▸ Identify the system you speak for.</li>
+                <li>▸ Define your time horizon (25 / 100+ years).</li>
+                <li>▸ Select domain: Bioeconomy, AI, Orbital, Governance.</li>
+                <li>▸ Articulate why coherence is necessary now.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="wrapper">
+        <div class="footer-content">
+          <div>
+             <div class="logo-mark" style="font-size:1rem;">⦿</div>
+             <div class="mono caps text-muted" style="margin-top:1rem; font-size:0.7rem;">KRYONIS Sovereign Systems</div>
+             <div class="text-muted" style="font-size:0.7rem;">Hong Kong SAR</div>
+          </div>
+          <div class="text-muted" style="text-align:right; font-size:0.7rem;">
+            © 2025 KRYONIS.GLOBAL<br>
+            All rights reserved.
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // 1. SCROLL HEADER EFFECT
+    window.addEventListener('scroll', () => {
+      const header = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // 2. SCROLL REVEAL ANIMATION
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 3. COSMOS CANVAS ANIMATION (The Living Field)
+    const canvas = document.getElementById('cosmos');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.2; // Very slow movement
+        this.vy = (Math.random() - 0.5) * 0.2;
+        this.size = Math.random() * 1.5;
+        this.phase = Math.random() * Math.PI * 2;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.phase += 0.01;
+
+        // Wrap around screen
+        if (this.x < 0) this.x = width;
+        if (this.x > width) this.x = 0;
+        if (this.y < 0) this.y = height;
+        if (this.y > height) this.y = 0;
+      }
+      draw() {
+        const opacity = (Math.sin(this.phase) + 1) / 2 * 0.5 + 0.2;
+        ctx.fillStyle = `rgba(138, 143, 157, ${opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(window.innerWidth / 8, 150); 
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        
+        // Subtle connections
+        for (let j = i; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          if (dist < 100) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.03 - dist/4000})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    initParticles();
+    animate();
+  </script>
+</body>
+</html>
